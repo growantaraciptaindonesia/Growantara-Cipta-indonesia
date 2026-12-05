@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Growantara Partner Ecosystem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes gtrMarquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .gtr-marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: gtrMarquee 22s linear infinite;
+    }
+    .gtr-marquee-wrap:hover .gtr-marquee-track {
+      animation-play-state: paused;
+    }
+    .gtr-bg-canvas {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.15), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.15), transparent 34%),
+        radial-gradient(circle at 75% 88%, rgba(6, 63, 56, 0.11), transparent 40%),
+        linear-gradient(160deg, #ecfdf5 0%, #f8fafc 48%, #fffbeb 100%);
+    }
+  </style>
+</head>
+<body class="gtr-bg-canvas min-h-screen text-slate-800 antialiased">
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
+
+  <!-- HALAMAN MASUK & DAFTAR AKUN -->
+  <div id="auth-screen" class="min-h-screen flex flex-col justify-center items-center p-4 gap-4">
+    <div class="w-full max-w-xl gtr-marquee-wrap overflow-hidden rounded-xl border border-emerald-900/15 bg-gradient-to-r from-[#063f38] via-[#085c51] to-[#063f38] py-2 px-4 shadow-sm">
+      <div class="gtr-marquee-track text-xs font-medium text-emerald-50">
+        <span class="text-amber-300 font-semibold">Selamat Datang di Growantara Partner Ecosystem</span>
+        <span class="mx-3 text-amber-400">•</span>
+        <span>PT Growantara Cipta Indonesia — Grow • Create • Impact</span>
+        <span class="mx-3 text-amber-400">•</span>
+        <span>Pilih tab Masuk Mitra, Daftar Mitra, atau Akun Growantara untuk memulai.</span>
+      </div>
+    </div>
+
+    <div class="w-full max-w-xl bg-white/95 backdrop-blur rounded-2xl shadow-md border border-emerald-900/10 overflow-hidden">
+      <div class="bg-gradient-to-r from-[#063f38] to-[#0b6b5e] px-7 py-5 text-white flex items-center gap-4">
+        <img id="logo-auth" src="https://lh3.googleusercontent.com/d/1_REPLACE_WITH_YOUR_LOGO_FILE_ID"
+             alt="Logo Growantara" onerror="this.style.display='none'"
+             class="w-14 h-14 rounded-xl bg-white p-1.5 object-contain shrink-0 shadow" />
+        <div>
+          <p class="text-[11px] uppercase tracking-widest text-amber-300 font-semibold">Grow • Create • Impact</p>
+          <h1 class="text-xl font-bold leading-snug">Growantara Partner Ecosystem</h1>
+          <p class="text-xs text-emerald-100/90">PT Growantara Cipta Indonesia</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 border-b border-slate-200 bg-emerald-50/50 text-xs sm:text-sm font-semibold">
+        <button id="btn-tab-partner" onclick="switchAuthMode('partner')"
+                class="py-3 text-center bg-white text-[#065f46] border-b-2 border-[#065f46]">
+          Masuk Mitra
+        </button>
+        <button id="btn-tab-reg" onclick="switchAuthMode('register')"
+                class="py-3 text-center text-slate-600 hover:text-slate-900">
+          Daftar Mitra
+        </button>
+        <button id="btn-tab-staff" onclick="switchAuthMode('staff')"
+                class="py-3 text-center text-amber-800 hover:bg-amber-50/70">
+          Akun Growantara
+        </button>
+      </div>
+
+      <!-- Form Masuk Mitra & Akun Growantara -->
+      <div id="box-login" class="p-7 space-y-4">
+        <div id="login-hint" class="rounded-lg bg-emerald-50 border border-emerald-200/70 px-3.5 py-2.5 text-xs text-emerald-900">
+          Masuk ke portal khusus <strong>Mitra</strong> menggunakan email mitra yang terdaftar.
+        </div>
+        <div>
+          <label id="lbl-login-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Akun Mitra</label>
+          <input id="in-login-email" type="email" placeholder="mitra@perusahaan.co.id"
+                 class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-700 focus:outline-none" />
+        </div>
+        <button id="btn-do-login" onclick="doLogin()"
+                class="w-full rounded-lg bg-[#064e3b] hover:bg-[#065f46] py-2.5 text-sm font-semibold text-white transition">
+          Masuk ke Dashboard Mitra
+        </button>
+      </div>
+
+      <!-- Form Daftar Mitra Baru -->
+      <div id="box-register" class="hidden p-7 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Badan Usaha *</label>
+            <input id="in-company" type="text" placeholder="PT Mitra Sejahtera"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Kemitraan *</label>
+            <select id="in-category" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+              <option value="Reseller">Reseller</option>
+              <option value="Vendor">Vendor</option>
+              <option value="Strategic Partner">Strategic Partner</option>
+              <option value="Investor">Investor</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap PIC *</label>
+            <input id="in-pic-name" type="text" placeholder="Nama PIC"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Akun Mitra *</label>
+            <input id="in-pic-email" type="email" placeholder="pic@perusahaan.co.id"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp (628...) *</label>
+            <input id="in-pic-phone" type="text" placeholder="628123456789"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">NIB / NPWP *</label>
+            <input id="in-nib" type="text" placeholder="0123456789012345"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Referral (Opsional)</label>
+            <input id="in-ref" type="text" placeholder="Contoh: GTR001123"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <button id="btn-do-register" onclick="doRegister()"
+                class="w-full mt-1 rounded-lg bg-[#064e3b] hover:bg-[#065f46] py-2.5 text-sm font-semibold text-white transition">
+          Daftar Akun Mitra & Masuk
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PORTAL -->
+  <div id="portal-screen" class="hidden min-h-screen flex">
+    <aside class="w-64 bg-white/95 border-r border-emerald-900/10 hidden md:flex flex-col shrink-0">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
+        <img id="logo-side" src="https://lh3.googleusercontent.com/d/1_REPLACE_WITH_YOUR_LOGO_FILE_ID"
+             alt="Logo" onerror="this.style.display='none'"
+             class="w-9 h-9 rounded-lg object-contain bg-emerald-50 p-1" />
+        <div class="leading-tight">
+          <p class="font-bold text-sm text-[#063f38]">Growantara</p>
+          <p class="text-[11px] text-amber-700 font-medium">Grow • Create • Impact</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center gap-3">
+        <div id="side-init" class="w-9 h-9 rounded-full bg-emerald-100 text-[#065f46] font-bold flex items-center justify-center text-sm">G</div>
+        <div class="min-w-0">
+          <p id="side-name" class="text-xs font-bold text-slate-800 truncate">Pengguna</p>
+          <p id="side-role" class="text-[11px] text-slate-500">PARTNER</p>
+        </div>
+      </div>
+
+      <nav class="p-3 space-y-1 text-sm flex-1">
+        <button id="m-overview" onclick="showMenu('overview')" class="w-full px-3.5 py-2.5 rounded-lg font-medium bg-emerald-50 text-[#065f46] text-left">
+          Dashboard Utama
+        </button>
+        <button id="m-deals" onclick="showMenu('deals')" class="w-full px-3.5 py-2.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 text-left">
+          Penjualan & Prospek
+        </button>
+        <button id="m-commissions" onclick="showMenu('commissions')" class="w-full px-3.5 py-2.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 text-left">
+          Komisi & Rekening Bank
+        </button>
+        <button id="m-ecosystem" onclick="showMenu('ecosystem')" class="w-full px-3.5 py-2.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 text-left">
+          Ekosistem B2B
+        </button>
+        <button id="m-partners" onclick="showMenu('partners')" class="hidden w-full px-3.5 py-2.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 text-left">
+          Data Semua Mitra
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-slate-100">
+        <button onclick="doLogout()" class="w-full px-3.5 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 text-left">
+          Keluar Akun
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-white/95 backdrop-blur border-b border-emerald-900/10 px-6 h-16 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <h2 id="hdr-title" class="text-lg font-bold text-[#063f38]">Dashboard Utama</h2>
+          <span id="hdr-tier" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Bronze</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <input id="hdr-search" type="text" oninput="paintDeals()" placeholder="Cari klien / ID..."
+                 class="hidden sm:block rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs focus:bg-white focus:border-emerald-600 focus:outline-none" />
+          <span id="hdr-email" class="text-xs text-slate-600 font-medium"></span>
+        </div>
+      </header>
+
+      <main class="p-6 space-y-6 max-w-7xl w-full mx-auto">
+        <div class="gtr-marquee-wrap w-full overflow-hidden rounded-xl border border-emerald-900/15 bg-gradient-to-r from-[#063f38] via-[#085c51] to-[#063f38] py-2.5 px-4 shadow-sm">
+          <div class="gtr-marquee-track text-xs sm:text-sm font-medium text-emerald-50">
+            <span class="text-amber-300 font-semibold">Selamat Datang di Growantara Partner Ecosystem</span>
+            <span class="mx-3 text-amber-400">•</span>
+            <span>PT Growantara Cipta Indonesia — Grow • Create • Impact</span>
+            <span class="mx-3 text-amber-400">•</span>
+            <span>Kelola prospek, pantau komisi, dan bangun kolaborasi bisnis berkelanjutan.</span>
+          </div>
+        </div>
+
+        <div id="view-overview" class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 rounded-xl bg-gradient-to-r from-[#063f38] to-[#0b6b5e] p-6 text-white flex items-center gap-4 shadow-sm">
+              <div id="w-init" class="w-14 h-14 rounded-full bg-white/15 border border-white/30 flex items-center justify-center text-xl font-bold shrink-0">G</div>
+              <div>
+                <p class="text-xs text-emerald-200">Selamat Datang,</p>
+                <h3 id="w-name" class="text-xl font-bold leading-snug">Pengguna</h3>
+                <span id="w-company" class="inline-block mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300">
+                  Growantara
+                </span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white/95 rounded-xl border border-emerald-900/10 p-6 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <p class="text-sm font-bold text-slate-800">Link Afiliasi & Kemitraan</p>
+                <span id="ref-badge" class="text-xs font-mono text-emerald-700 font-semibold"></span>
+              </div>
+              <div class="mt-3 flex flex-col sm:flex-row gap-2.5">
+                <input id="ref-url" type="text" readonly class="flex-1 rounded-lg border border-slate-200 bg-emerald-50/40 px-3.5 py-2.5 text-xs font-mono" />
+                <button onclick="copyLink()" class="rounded-lg border border-slate-300 hover:bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 shrink-0">
+                  Salin Link
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white/95 rounded-xl border border-emerald-900/10 p-5 shadow-sm flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500">Total Downline / Mitra</p>
+                <p id="k-downline" class="text-2xl font-bold text-slate-900 mt-2">0</p>
+              </div>
+              <div class="w-9 h-9 rounded-lg bg-emerald-50 text-[#065f46] flex items-center justify-center font-bold text-xs">REF</div>
+            </div>
+            <div class="bg-white/95 rounded-xl border border-emerald-900/10 p-5 shadow-sm flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500">Total Prospek</p>
+                <p id="k-deals" class="text-2xl font-bold text-slate-900 mt-2">0</p>
+              </div>
+              <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xs">DEAL</div>
+            </div>
+            <div class="bg-white/95 rounded-xl border border-emerald-900/10 p-5 shadow-sm flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500">Total Omset</p>
+                <p id="k-omset" class="text-2xl font-bold text-slate-900 mt-2">Rp 0</p>
+              </div>
+              <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xs">IDR</div>
+            </div>
+            <div class="bg-white/95 rounded-xl border border-emerald-900/10 p-5 shadow-sm flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500">Total Komisi</p>
+                <p id="k-comm" class="text-2xl font-bold text-slate-900 mt-2">Rp 0</p>
+              </div>
+              <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xs">FEE</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-deals" class="hidden grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white/95 rounded-xl border border-emerald-900/10 p-6 shadow-sm h-fit space-y-4">
+            <h3 class="text-base font-bold text-slate-800">Daftarkan Prospek Baru</h3>
+            <div id="wrap-deal-pid" class="hidden">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Partner ID</label>
+              <input id="d-pid" type="text" placeholder="PRT-001" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Calon Klien *</label>
+              <input id="d-client" type="text" placeholder="PT Nusantara Jaya" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Domain / NPWP Klien *</label>
+              <input id="d-idn" type="text" placeholder="nusantarajaya.co.id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Estimasi Nilai (IDR) *</label>
+              <input id="d-val" type="number" placeholder="100000000" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <button id="btn-add-deal" onclick="doAddDeal()" class="w-full rounded-lg bg-[#064e3b] hover:bg-[#065f46] py-2.5 text-sm font-semibold text-white">
+              Kunci Prospek (60 Hari)
+            </button>
+          </div>
+
+          <div class="lg:col-span-2 bg-white/95 rounded-xl border border-emerald-900/10 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-800">Daftar Prospek</h3>
+              <button onclick="loadPortal()" class="text-xs font-semibold text-emerald-700 hover:underline">Refresh</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-emerald-50/60 text-slate-700 text-xs uppercase border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4">ID</th>
+                    <th class="py-3 px-4">Klien</th>
+                    <th class="py-3 px-4">Nilai</th>
+                    <th class="py-3 px-4">Stage</th>
+                    <th class="py-3 px-4">Lock Until</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-deals" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-commissions" class="hidden grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white/95 rounded-xl border border-emerald-900/10 p-6 shadow-sm h-fit space-y-4">
+            <h3 class="text-base font-bold text-slate-800">Rekening Bank Mitra</h3>
+            <input id="in-bank" type="text" placeholder="Mandiri - 123000999 - PT Mitra" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <button onclick="doSaveBank()" class="w-full rounded-lg bg-[#064e3b] hover:bg-[#065f46] py-2.5 text-sm font-semibold text-white">
+              Simpan Rekening
+            </button>
+          </div>
+
+          <div class="lg:col-span-2 bg-white/95 rounded-xl border border-emerald-900/10 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200">
+              <h3 class="text-base font-bold text-slate-800">Riwayat Komisi</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-emerald-50/60 text-slate-700 text-xs uppercase border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4">ID</th>
+                    <th class="py-3 px-4">Deal</th>
+                    <th class="py-3 px-4">Komisi</th>
+                    <th class="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-comm" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-ecosystem" class="hidden space-y-6">
+          <div class="bg-white/95 rounded-xl border border-emerald-900/10 p-6 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4">
+            <input id="eco-title" type="text" placeholder="Judul Layanan / Produk *" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <select id="eco-sector" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+              <option value="Konsultan">Konsultan</option>
+              <option value="IT & Software">IT & Software</option>
+              <option value="Konstruksi">Konstruksi</option>
+              <option value="Logistik">Logistik</option>
+              <option value="Pengadaan">Pengadaan</option>
+            </select>
+            <input id="eco-desc" type="text" placeholder="Deskripsi singkat *" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <button onclick="doAddEco()" class="rounded-lg bg-[#064e3b] hover:bg-[#065f46] py-2 px-4 text-sm font-semibold text-white">
+              Publish Layanan
+            </button>
+          </div>
+          <div id="grid-eco" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div id="view-partners" class="hidden bg-white/95 rounded-xl border border-emerald-900/10 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200">
+            <h3 class="text-base font-bold text-slate-800">Daftar Seluruh Mitra</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-emerald-50/60 text-slate-700 text-xs uppercase border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-4">ID</th>
+                  <th class="py-3 px-4">Perusahaan</th>
+                  <th class="py-3 px-4">Email</th>
+                  <th class="py-3 px-4">Referral</th>
+                  <th class="py-3 px-4">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-partners" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let authMode = "partner";
+    let activeSession = null;
+    let stateData = { deals: [], commissions: [], ecosystem: [], partners: [], profile: {} };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const ref = new URLSearchParams(window.location.search).get("ref");
+        if (ref) {
+          document.getElementById("in-ref").value = ref;
+          switchAuthMode("register");
+        }
+      } catch (e) {}
+
+      callApi("getAppBranding").then(b => {
+        if (b && b.logoUrl && !b.logoUrl.includes("1_REPLACE_WITH_YOUR_LOGO_FILE_ID")) {
+          ["logo-auth", "logo-side"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.src = b.logoUrl;
+          });
+        }
+      }).catch(() => {});
+
+      try {
+        const saved = localStorage.getItem("growantara_active_session");
+        if (saved) {
+          activeSession = JSON.parse(saved);
+          openPortal();
+          loadPortal();
+        }
+      } catch (e) {}
+    });
+
+    function notify(msg, type = "success") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "fixed bottom-5 right-5 z-50 max-w-sm rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg " +
+        (type === "success" ? "bg-emerald-700" : "bg-rose-600");
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    function callApi(fn, ...args) {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject)[fn](...args);
+      });
+    }
+
+    function fmtIdr(v) {
+      return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v) || 0);
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === "register";
+      const isStaff = mode === "staff";
+
+      document.getElementById("box-login").classList.toggle("hidden", isReg);
+      document.getElementById("box-register").classList.toggle("hidden", !isReg);
+
+      document.getElementById("btn-tab-partner").className = mode === "partner"
+        ? "py-3 text-center bg-white text-[#065f46] border-b-2 border-[#065f46]"
+        : "py-3 text-center text-slate-600 hover:text-slate-900";
+      document.getElementById("btn-tab-reg").className = isReg
+        ? "py-3 text-center bg-white text-[#065f46] border-b-2 border-[#065f46]"
+        : "py-3 text-center text-slate-600 hover:text-slate-900";
+      document.getElementById("btn-tab-staff").className = isStaff
+        ? "py-3 text-center bg-amber-50 text-amber-900 border-b-2 border-amber-500"
+        : "py-3 text-center text-amber-800 hover:bg-amber-50/70";
+
+      if (!isReg) {
+        document.getElementById("login-hint").innerHTML = isStaff
+          ? "Masuk khusus <strong>Tim Internal Growantara</strong> (SUPER_ADMIN / PARTNER_MANAGER) yang terdaftar di sheet <code>Users_Auth</code>."
+          : "Masuk ke portal khusus <strong>Mitra</strong> menggunakan email mitra yang terdaftar.";
+        document.getElementById("lbl-login-email").textContent = isStaff ? "Email Internal Growantara" : "Email Akun Mitra";
+        document.getElementById("in-login-email").placeholder = isStaff ? "admin@growantara.co.id" : "mitra@perusahaan.co.id";
+        document.getElementById("btn-do-login").textContent = isStaff ? "Masuk sebagai Tim Growantara" : "Masuk ke Dashboard Mitra";
+      }
+    }
+
+    function saveSession(sess) {
+      activeSession = sess;
+      try { localStorage.setItem("growantara_active_session", JSON.stringify(sess)); } catch (e) {}
+    }
+
+    async function doLogin() {
+      const email = document.getElementById("in-login-email").value.trim();
+      const btn = document.getElementById("btn-do-login");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+      try {
+        const fnName = authMode === "staff" ? "loginGrowantaraStaff" : "loginPartnerAccount";
+        const res = await callApi(fnName, email);
+        if (res && res.success) {
+          saveSession(res.session);
+          notify(res.message, "success");
+          openPortal();
+          await loadPortal();
+        } else {
+          notify((res && res.message) || "Gagal masuk.", "error");
+        }
+      } catch (e) {
+        notify(e.message || String(e), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === "staff" ? "Masuk sebagai Tim Growantara" : "Masuk ke Dashboard Mitra";
+      }
+    }
+
+    async function doRegister() {
+      const payload = {
+        company_name: document.getElementById("in-company").value.trim(),
+        category: document.getElementById("in-category").value,
+        pic_name: document.getElementById("in-pic-name").value.trim(),
+        pic_email: document.getElementById("in-pic-email").value.trim(),
+        pic_phone: document.getElementById("in-pic-phone").value.trim(),
+        nib_npwp: document.getElementById("in-nib").value.trim(),
+        referral_code: document.getElementById("in-ref").value.trim()
+      };
+      const btn = document.getElementById("btn-do-register");
+      btn.disabled = true;
+      btn.textContent = "Memproses...";
+      try {
+        const res = await callApi("registerPartnerAccount", payload);
+        if (res && res.success) {
+          saveSession(res.session);
+          notify(res.message, "success");
+          openPortal();
+          await loadPortal();
+        } else {
+          notify((res && res.message) || "Gagal mendaftar.", "error");
+        }
+      } catch (e) {
+        notify(e.message || String(e), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Daftar Akun Mitra & Masuk";
+      }
+    }
+
+    function openPortal() {
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("portal-screen").classList.remove("hidden");
+      document.getElementById("hdr-email").textContent = activeSession.email;
+      document.getElementById("side-role").textContent = activeSession.role;
+      const isAdmin = activeSession.role !== "PARTNER";
+      document.getElementById("m-partners").classList.toggle("hidden", !isAdmin);
+      document.getElementById("wrap-deal-pid").classList.toggle("hidden", !isAdmin);
+      showMenu("overview");
+    }
+
+    function doLogout() {
+      activeSession = null;
+      try { localStorage.removeItem("growantara_active_session"); } catch (e) {}
+      document.getElementById("portal-screen").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+    }
+
+    function showMenu(menu) {
+      ["overview", "deals", "commissions", "ecosystem", "partners"].forEach(m => {
+        const v = document.getElementById("view-" + m);
+        if (v) v.classList.toggle("hidden", m !== menu);
+        const b = document.getElementById("m-" + m);
+        if (b) {
+          b.className = m === menu
+            ? "w-full px-3.5 py-2.5 rounded-lg font-medium bg-emerald-50 text-[#065f46] text-left text-sm"
+            : "w-full px-3.5 py-2.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 text-left text-sm";
+        }
+      });
+      const mapTitle = {
+        overview: "Dashboard Utama",
+        deals: "Penjualan & Prospek",
+        commissions: "Komisi & Rekening Bank",
+        ecosystem: "Ekosistem B2B",
+        partners: "Data Semua Mitra"
+      };
+      document.getElementById("hdr-title").textContent = mapTitle[menu] || "Dashboard Utama";
+    }
+
+    async function loadPortal() {
+      if (!activeSession) return;
+      try {
+        const res = await callApi("getPortalData", activeSession);
+        if (!res || !res.success) {
+          notify((res && res.message) || "Gagal memuat data.", "error");
+          return;
+        }
+        stateData = res;
+        const p = res.profile || {};
+        const name = p.pic_name || activeSession.email;
+        const init = String(name).charAt(0).toUpperCase() || "G";
+
+        document.getElementById("side-name").textContent = name;
+        document.getElementById("side-init").textContent = init;
+        document.getElementById("w-name").textContent = name;
+        document.getElementById("w-init").textContent = init;
+        document.getElementById("w-company").textContent = p.company_name || activeSession.role;
+        document.getElementById("hdr-tier").textContent = p.tier || "Bronze";
+        document.getElementById("ref-url").value = res.referralLink || "";
+        document.getElementById("ref-badge").textContent = p.referral_code ? ("Kode: " + p.referral_code) : "";
+
+        const deals = res.deals || [];
+        const comms = res.commissions || [];
+        const omset = deals.reduce((s, d) => s + (Number(d.estimated_value) || 0), 0);
+        const totalComm = comms.reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
+
+        document.getElementById("k-downline").textContent = res.downlineCount || 0;
+        document.getElementById("k-deals").textContent = deals.length;
+        document.getElementById("k-omset").textContent = fmtIdr(omset);
+        document.getElementById("k-comm").textContent = fmtIdr(totalComm);
+
+        if (p.bank_info) document.getElementById("in-bank").value = p.bank_info;
+
+        paintDeals();
+        paintComm(comms);
+        paintEco(res.ecosystem || []);
+        paintPartners(res.partners || []);
+      } catch (e) {
+        notify(e.message || String(e), "error");
+      }
+    }
+
+    function paintDeals() {
+      const q = (document.getElementById("hdr-search").value || "").toLowerCase();
+      const list = (stateData.deals || []).filter(d =>
+        !q || String(d.client_name || "").toLowerCase().includes(q) || String(d.deal_id || "").toLowerCase().includes(q)
+      );
+      document.getElementById("tbody-deals").innerHTML = list.length ? list.map(d => `
+        <tr class="hover:bg-emerald-50/30">
+          <td class="py-3 px-4 font-mono text-xs">${d.deal_id || ""}</td>
+          <td class="py-3 px-4 font-medium">${d.client_name || ""}</td>
+          <td class="py-3 px-4">${fmtIdr(d.estimated_value)}</td>
+          <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">${d.stage || ""}</span></td>
+          <td class="py-3 px-4 text-xs text-slate-500">${d.lock_until || ""}</td>
+        </tr>
+      `).join("") : '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data prospek.</td></tr>';
+    }
+
+    function paintComm(comms) {
+      document.getElementById("tbody-comm").innerHTML = comms.length ? comms.map(c => `
+        <tr class="hover:bg-emerald-50/30">
+          <td class="py-3 px-4 font-mono text-xs">${c.commission_id || ""}</td>
+          <td class="py-3 px-4">${c.deal_id || ""}</td>
+          <td class="py-3 px-4 font-semibold">${fmtIdr(c.commission_amount)}</td>
+          <td class="py-3 px-4">${c.payout_status || "Unbilled"}</td>
+        </tr>
+      `).join("") : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada komisi.</td></tr>';
+    }
+
+    function paintEco(list) {
+      document.getElementById("grid-eco").innerHTML = list.length ? list.map(item => `
+        <div class="bg-white rounded-xl border border-emerald-900/10 p-5 shadow-sm">
+          <span class="text-xs font-semibold px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-800">${item.sector || ""}</span>
+          <h4 class="font-bold text-slate-900 mt-2">${item.service_title || ""}</h4>
+          <p class="text-xs text-slate-600 mt-1.5">${item.description || ""}</p>
+          <p class="text-[11px] text-slate-400 mt-3">Mitra: ${item.partner_id || ""}</p>
+        </div>
+      `).join("") : '<div class="col-span-full bg-white p-6 rounded-xl border border-slate-200 text-center text-slate-400">Belum ada layanan di direktori.</div>';
+    }
+
+    function paintPartners(list) {
+      document.getElementById("tbody-partners").innerHTML = list.map(p => `
+        <tr class="hover:bg-emerald-50/30">
+          <td class="py-3 px-4 font-mono text-xs">${p.partner_id || ""}</td>
+          <td class="py-3 px-4 font-medium">${p.company_name || ""}</td>
+          <td class="py-3 px-4 text-xs">${p.pic_email || ""}</td>
+          <td class="py-3 px-4 font-mono text-xs">${p.referral_code || ""}</td>
+          <td class="py-3 px-4">${p.status || ""}</td>
+        </tr>
+      `).join("");
+    }
+
+    function copyLink() {
+      const box = document.getElementById("ref-url");
+      if (!box.value) return;
+      navigator.clipboard?.writeText(box.value).catch(() => {});
+      box.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      notify("Link afiliasi disalin.", "success");
+    }
+
+    async function doAddDeal() {
+      const payload = {
+        partner_id: document.getElementById("d-pid").value.trim(),
+        client_name: document.getElementById("d-client").value.trim(),
+        client_npwp_domain: document.getElementById("d-idn").value.trim(),
+        estimated_value: document.getElementById("d-val").value
+      };
+      const btn = document.getElementById("btn-add-deal");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        const res = await callApi("addDeal", activeSession, payload);
+        notify(res.message, res.success ? "success" : "error");
+        if (res.success) {
+          ["d-client", "d-idn", "d-val"].forEach(id => document.getElementById(id).value = "");
+          await loadPortal();
+        }
+      } catch (e) {
+        notify(e.message || String(e), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kunci Prospek (60 Hari)";
+      }
+    }
+
+    async function doSaveBank() {
+      const val = document.getElementById("in-bank").value.trim();
+      if (!val) return notify("Isi data rekening terlebih dahulu.", "error");
+      const res = await callApi("saveBankProfile", activeSession.email, val);
+      notify(res.message, res.success ? "success" : "error");
+      if (res.success) await loadPortal();
+    }
+
+    async function doAddEco() {
+      const payload = {
+        service_title: document.getElementById("eco-title").value.trim(),
+        sector: document.getElementById("eco-sector").value,
+        description: document.getElementById("eco-desc").value.trim()
+      };
+      if (!payload.service_title || !payload.description) {
+        return notify("Judul dan deskripsi layanan wajib diisi.", "error");
+      }
+      const res = await callApi("addEcosystemItem", activeSession, payload);
+      notify(res.message, res.success ? "success" : "error");
+      if (res.success) {
+        document.getElementById("eco-title").value = "";
+        document.getElementById("eco-desc").value = "";
+        await loadPortal();
+      }
+    }
+  </script>
+</body>
+</html>
